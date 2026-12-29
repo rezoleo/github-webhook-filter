@@ -2,31 +2,25 @@
   "name": "github-webhook-bot",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "src/server.ts",
+  "type": "module",
   "scripts": {
-    "prebuild": "rm -rf dist",
-    "build": "tsc -p tsconfig.json && npm run copyfiles",
-    "copyfiles": "copyfiles package* dist",
-    "start": "node dist/src/server.js",
-    "watch": "ts-node-dev src/server.ts",
-    "generate-schemas": "rm schemas/* && ts-node commands/generateSchemas/generateSchemas.ts"
+    "check": "tsc -p tsconfig.json",
+    "start": "node src/server.ts",
+    "watch": "node --watch src/server.ts",
+    "generate-schemas": "rm -fv schemas/* && node commands/generateSchemas/generateSchemas.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "axios": "^0.21.1",
-    "fastify": "^3.20.2"
+    "fastify": "^5.12.7",
+    "ky": "^2.2.0"
   },
   "devDependencies": {
-    "@types/axios": "^0.14.0",
-    "@types/ejs": "^3.1.0",
-    "@types/node": "^16.7.10",
-    "copyfiles": "^2.4.1",
-    "ejs": "^3.1.6",
-    "pino-pretty": "^6.0.0",
-    "ts-node": "^10.2.1",
-    "ts-node-dev": "^1.1.8",
-    "typescript": "^4.4.2"
+    "@types/node": "^26.6.6",
+    "ejs": "^7.0.2",
+    "pino-pretty": "^13.2.0",
+    "typescript": "^7.0.2"
   }
 }

@@ -1,7 +1,13 @@
-import * as ejs from 'ejs';
-import * as fs from 'fs';
-import * as path from 'path';
-import { events } from '../../events';
+import ejs from 'ejs';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { events } from '../../events/index.ts';
+
+const __filename = fileURLToPath(import.meta.url);
+console.log(__filename)
+
+const __dirname = path.dirname(__filename);
 
 async function generateSchemas() {
   const promises: Promise<void>[] = [];
