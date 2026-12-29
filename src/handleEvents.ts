@@ -1,6 +1,6 @@
-import axios from 'axios';
-import { FastifyLoggerInstance } from 'fastify';
-import * as configuration from './filterConfiguration.json';
+import ky from 'ky';
+import type { FastifyBaseLogger } from 'fastify';
+import configuration from './filterConfiguration.json' with { type: "json" };
 
 export interface EventBody {
   action?: string;
@@ -28,21 +28,21 @@ interface TypeEventAllowed {
 }
 
 const WEBHOOK_URL = process.env.WEBHOOK_URL;
-const BLOCK_UNDEFINED_EVENTS = process.env.BLOCK_UNDEFINED_EVENTS?.toLowerCase() === 'true'
+const BLOCK_UNDEFINED_EVENTS = process.env.BLOCK_UNDEFINED_EVENTS?.toLowerCase() === 'true';
 
 if (!WEBHOOK_URL) {
   throw new Error('Environment Variable "WEBHOOK_URL" is not defined');
 }
 
-export function handleEvents(event: string, body: EventBody, logger: FastifyLoggerInstance): { status: number; message: string } {
+export function handleEvents(event: string, body: EventBody, logger: FastifyBaseLogger): { status: number; message: string } {
   if (isAllowed(configuration[event], body)) {
     const headers = { 'Content-Type': 'application/json', 'X-Github-Event': event };
-    axios.post(WEBHOOK_URL!, body, { headers }).catch(logger.error);
+    ky.post(WEBHOOK_URL!, { json: body, headers }).catch(logger.error);
     return { status: 200, message: 'Event accepted' };
   } else {
     const property =  body.action ? `action "${body.action}"` :
                       body.ref_type ? `ref_type "${body.ref_type}"` :
-                      "no property"
+                      "no property";
     const message = `Event "${event}" with ${property} from sender "${body.sender.login}" has been filtered`;
     logger.info(message);
     return { status: 400, message };

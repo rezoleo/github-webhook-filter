@@ -1,10 +1,26 @@
 import fastify from 'fastify';
+import routes from './routes.ts';
+
+
+const envToLogger = {
+  development: {
+    transport: {
+      target: 'pino-pretty',
+      options: {
+        translateTime: 'HH:MM:ss Z',
+        ignore: 'pid,hostname',
+      },
+    },
+  },
+  production: true,
+  test: false,
+};
 
 const server = fastify({
-  logger: { prettyPrint: process.env.NODE_ENV?.toLowerCase() !== 'production' },
+  logger: envToLogger[process.env.NODE_ENV?.toLowerCase() ?? "production"] ?? true // defaults to true if no entry matches in the map
 });
 
-server.register(require('./routes'))
+server.register(routes);
 
 server.listen({host: process.env.HOST || "127.0.0.1", port: Number(process.env.PORT) || 3000}, (err, address) => {
   if (err) {
